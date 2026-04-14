@@ -5,7 +5,7 @@ const unidadeSchema = z.object({
   nome: z
   .string()
   .min(3, 'O campo nome deve ter no minímo 3 carateres'),
-  logradouro: z.string().nullable(),
+  logradouro: z.string().min(5, 'O campo logradouro deve ter no minímo 5 carateres'),
   numero: z.string().nullable(),
   bairro: z.string().nullable(),
   municipio: z.string().nullable(),
@@ -26,28 +26,29 @@ export class UnidadeService {
     constructor(private readonly prisma: PrismaClient) {}
 
     async listUnidades(params: ListUnidadesParams): Promise<UnidadeEscolar[]> {
-        const { page = 1, limit = 10, orderBy = 'nome', order = 'asc', search = '' } = params;
-        const where: any = {};
+        const { page = 1, limit = 10, orderBy = 'nome', order = 'asc', search } = params;
+        const skip = (page - 1) * limit;
+        
+        let where: Prisma.UnidadeEscolarWhereInput = {};
         if (search) {
-            where.OR = [
-                { nome: { contains: search } },
-                { logradouro: { contains: search } },
-                { bairro: { contains: search } },
-                { municipio: { contains: search } },
-                { estado: { contains: search } }
-            ];
-            where.nome = {
-                contains: search
-            }
+            where = { 
+                nome: { 
+                    contains: search,
+                    mode: Prisma.QueryMode.insensitive
+                },
+            };
         }
+        
         const unidades = await this.prisma.unidadeEscolar.findMany({
             include: {
                 turmas: true
             },
-            // where,
+            where,
             orderBy: {
                 [orderBy]: order
-            }
+            },
+            skip,
+            take: limit
         });
         return unidades;
     }

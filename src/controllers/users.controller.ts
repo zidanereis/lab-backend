@@ -1,5 +1,23 @@
-import { Request, Response } from "express";
-import * as UserService from "../services/users.service";
+import { Request, Response } from 'express'
+import * as UserService from '../services/users.service'
+
+/** Perfil do usuário logado (padrão Judify: GET /users/me). */
+export const getMe = async (req: Request, res: Response) => {
+  const authUser = (req as Request & { user?: { id: string } }).user
+  if (!authUser?.id) {
+    return res.status(401).json({ message: 'Não autenticado' })
+  }
+  try {
+    const user = await UserService.getById(authUser.id)
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' })
+    }
+    const { password: _p, ...safe } = user
+    return res.json(safe)
+  } catch (e: any) {
+    return res.status(500).json({ message: e?.message ?? 'Erro ao carregar usuário' })
+  }
+}
 
 export const getAllUsers = async (req: Request, res: Response) => {
     const users = await UserService.list();

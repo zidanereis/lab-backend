@@ -13,11 +13,11 @@ export class UnidadeController {
         };
         try {
             const unidades = await this.unidadeService.listUnidades({
-                page: Number(page) ?? 1,
-                limit: Number(limit) ?? 10,
+                page: page ? Number(page) : 1,
+                limit: limit ? Number(limit) : 10,
                 orderBy: orderBy ?? 'nome',
                 order: order ? order : 'asc' as const,
-                search: String(search) ?? ''
+                search: search ?? ''
             });
 
             response.status(200).json({
