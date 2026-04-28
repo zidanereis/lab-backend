@@ -9,8 +9,7 @@ export async function getById(id: string) {
 }
 
 export async function create(data: { 
-    titulo: string; descricao?: string; turma_id: string;
-    data_entrega: Date;
+    titulo: string; descricao?: string; data_entrega: Date;
 }) {
     return prisma.tarefa.create({ data });
 }

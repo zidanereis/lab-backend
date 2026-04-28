@@ -29,27 +29,25 @@ export async function getTarefaById(request: Request, response: Response) {
 
 export async function createTarefa(request: Request, response: Response) {
     try {
-        const { titulo, descricao, turma_id, data_entrega } = request.body as {
+        const { titulo, descricao, data_entrega } = request.body as {
             titulo: string;
             descricao?: string;
-            turma_id: string;
+            
             data_entrega: string | Date;
         };
 
-        if (!titulo || !turma_id || !data_entrega) {
+        if (!titulo || !data_entrega) {
             return response.status(400).json({
-                message: 'titulo, turma_id e data_entrega são obrigatórios',
+                message: 'titulo e data_entrega são obrigatórios',
             });
         }
 
         const payload: {
             titulo: string;
             descricao?: string;
-            turma_id: string;
             data_entrega: Date;
         } = {
             titulo,
-            turma_id,
             data_entrega: new Date(data_entrega),
         };
         if (descricao !== undefined) {
@@ -69,22 +67,19 @@ export async function createTarefa(request: Request, response: Response) {
 export async function updateTarefa(request: Request, response: Response) {
     try {
         const { id } = request.params as { id: string };
-        const { titulo, descricao, turma_id, data_entrega } = request.body as Partial<{
+        const { titulo, descricao, data_entrega } = request.body as Partial<{
             titulo: string;
             descricao?: string;
-            turma_id: string;
             data_entrega?: string | Date;
         }>;
 
         const payload: Partial<{
             titulo: string;
             descricao?: string;
-            turma_id: string;
             data_entrega: Date;
         }> = {};
         if (titulo !== undefined) payload.titulo = titulo;
         if (descricao !== undefined) payload.descricao = descricao;
-        if (turma_id !== undefined) payload.turma_id = turma_id;
         if (data_entrega !== undefined) payload.data_entrega = new Date(data_entrega);
 
         const tarefa = await tarefaService.update(id, payload);
