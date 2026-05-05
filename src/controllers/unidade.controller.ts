@@ -49,10 +49,17 @@ export class UnidadeController {
     async updateUnidade(request: Request, response: Response) {
         const { id } = request.params as { id: string };
         const { nome, logradouro, numero, bairro, municipio, estado } = request.body as UnidaEscolarType;
-        const unidade = this.unidadeService.updateUnidade(id, { nome, logradouro, numero, bairro, municipio, estado });
-        response.status(200).json({
-            unidade
-        });
+        try {
+            const unidade = await this.unidadeService.updateUnidade(id, { nome, logradouro, numero, bairro, municipio, estado });
+            response.status(200).json({
+                unidade
+            });
+        } catch (error) {
+            response.status(500).json({
+                message: error instanceof Error ? error.message : 'Erro ao atualizar unidade',
+                error: error
+            });
+        }
     }   
 
     async getUnidadeById(request: Request, response: Response) {
